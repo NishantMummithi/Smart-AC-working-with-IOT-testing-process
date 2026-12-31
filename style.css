@@ -521,3 +521,128 @@ footer {
     font-size: 10px;
   }
 }
+
+/* Virtual occupant, room metrics, comfort automation and timer */
+.room-person {
+  position: absolute;
+  z-index: 2;
+  right: 8%;
+  bottom: 16%;
+  display: flex;
+  width: 86px;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 7px 5px #24344a1c);
+}
+.room-person svg { width: 76px; height: 136px; }
+.person-label {
+  margin-top: -3px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #ffffffd9;
+  color: #68778c;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+.room-temp-badge {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  padding: 7px 9px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffffd9;
+  color: #7b899c;
+  font-size: 8px;
+  letter-spacing: .5px;
+}
+.room-temp-badge strong { margin-left: 5px; color: #2e405a; font-size: 10px; }
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 17px;
+}
+.metric-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+.metric-icon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: #eff5ff;
+  font-size: 15px;
+}
+.metric-card > div { display: grid; gap: 4px; min-width: 0; }
+.metric-label { overflow: hidden; color: #8996a9; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.metric-card strong { color: #34445c; font-size: 11px; }
+.preset-row { display: flex; gap: 6px; margin-top: 13px; }
+.preset-button {
+  flex: 1;
+  padding: 7px 3px;
+  border: 1px solid #e7ebf2;
+  border-radius: 7px;
+  background: #fff;
+  color: #68778c;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 600;
+}
+.preset-button:hover, .preset-button.active { border-color: #b9ccf9; background: #eff5ff; color: var(--blue); }
+.comfort-section, .timer-section { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.comfort-heading { display: flex; align-items: center; justify-content: space-between; }
+.auto-badge { padding: 5px 7px; border-radius: 6px; background: #f0f2f6; color: #77859a; font-size: 8px; font-weight: 700; letter-spacing: .5px; }
+.auto-badge.active { background: #e9f8f2; color: #15976b; }
+.body-temp-label { display: flex; justify-content: space-between; margin-top: 14px; color: #65748a; font-size: 10px; }
+.body-temp-label strong { color: #34445c; font-size: 11px; }
+.body-temp-slider { width: 100%; margin: 12px 0 4px; accent-color: var(--blue); cursor: pointer; }
+.slider-scale { display: flex; justify-content: space-between; color: #9aa5b4; font-size: 8px; }
+.auto-button, .timer-button {
+  border: 0;
+  border-radius: 7px;
+  background: #edf3ff;
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+.auto-button { width: 100%; margin-top: 12px; padding: 9px; }
+.auto-button.enabled { background: #e9f8f2; color: #15976b; }
+.comfort-note { margin: 8px 0 0; color: #8b97a8; font-size: 9px; line-height: 1.5; }
+.timer-copy { display: flex; justify-content: space-between; gap: 8px; }
+.timer-controls { display: flex; gap: 7px; margin-top: 10px; }
+.timer-controls select {
+  min-width: 0;
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #e5eaf1;
+  border-radius: 7px;
+  background: #fff;
+  color: #56647a;
+  font: inherit;
+  font-size: 10px;
+}
+.timer-button { padding: 0 12px; }
+.timer-button.cancel { background: #fff0f0; color: #c45555; }
+@media (max-width: 760px) {
+  .room-person { right: 5%; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .metric-card { padding: 9px 7px; gap: 6px; }
+  .metric-label { font-size: 8px; }
+  .preset-button { font-size: 8px; }
+  .timer-copy { align-items: flex-start; flex-direction: column; gap: 3px; }
+}
