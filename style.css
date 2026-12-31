@@ -646,3 +646,8 @@ footer {
   .preset-button { font-size: 8px; }
   .timer-copy { align-items: flex-start; flex-direction: column; gap: 3px; }
 }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 13px; box-shadow: 0 5px 14px #2458d81c; }
+@media (max-width: 420px) {
+  .brand-logo { width: 42px; height: 42px; border-radius: 11px; }
+}
