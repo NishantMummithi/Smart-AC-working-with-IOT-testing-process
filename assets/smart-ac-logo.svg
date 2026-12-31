@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Smart AC app logo</title>
+  <desc id="desc">A white air conditioner with cool blue airflow on a blue rounded square.</desc>
+  <defs>
+    <linearGradient id="bg" x1="48" y1="20" x2="460" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5D9BFF"/>
+      <stop offset="1" stop-color="#2458D8"/>
+    </linearGradient>
+    <linearGradient id="unit" x1="110" y1="152" x2="405" y2="352" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF2FF"/>
+    </linearGradient>
+    <filter id="shadow" x="54" y="110" width="404" height="310" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#173B91" flood-opacity=".25"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <circle cx="405" cy="108" r="61" fill="#FFFFFF" fill-opacity=".08"/>
+  <circle cx="101" cy="406" r="82" fill="#FFFFFF" fill-opacity=".06"/>
+  <g filter="url(#shadow)">
+    <rect x="82" y="137" width="348" height="218" rx="42" fill="url(#unit)"/>
+    <rect x="111" y="167" width="290" height="16" rx="8" fill="#DCE8FA"/>
+    <rect x="135" y="208" width="242" height="77" rx="17" fill="#F6FAFF"/>
+    <circle cx="354" cy="231" r="9" fill="#28C693"/>
+    <path d="M156 315h200" stroke="#CAD8ED" stroke-width="8" stroke-linecap="round"/>
+    <path d="M176 301v28m44-28v28m44-28v28m44-28v28" stroke="#AFC3E2" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g fill="none" stroke="#BFEAFF" stroke-linecap="round" stroke-width="10">
+    <path d="M157 388c-9 13-9 25 0 38"/>
+    <path d="M256 388c-9 13-9 25 0 38"/>
+    <path d="M355 388c-9 13-9 25 0 38"/>
+  </g>
+</svg>
