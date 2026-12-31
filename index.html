@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f2f5fa" />
   <title>Smart AC Simulator</title>
   <link rel="stylesheet" href="style.css" />
   <script src="app.js" defer></script>
@@ -21,7 +22,7 @@
     </header>
 
     <section class="dashboard">
-      <div class="room-panel">
+      <section class="room-panel" aria-label="Virtual room">
         <div class="room-heading">
           <div>
             <p class="eyebrow">VIRTUAL ROOM</p>
@@ -30,7 +31,7 @@
           <span class="room-tag">DEMO MODE</span>
         </div>
 
-        <div class="room">
+        <div class="room" id="room">
           <div class="window">
             <div class="window-sky"></div>
             <div class="window-sun"></div>
@@ -52,15 +53,26 @@
           <div class="airflow" id="airflow" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
-
           <div class="room-floor"></div>
+          <div class="room-temp-badge">ROOM <strong id="roomTemperature">29.0°C</strong></div>
         </div>
 
         <div class="room-caption">
-          <span class="status-indicator" id="statusIndicator"></span>
+          <span class="status-indicator off" id="statusIndicator"></span>
           <span id="roomStatus">AC is turned off</span>
         </div>
-      </div>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <span class="metric-icon">🌡</span>
+            <div><span class="metric-label">Room temperature</span><strong id="roomMetric">29.0°C</strong></div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-icon">⚡</span>
+            <div><span class="metric-label">Estimated energy</span><strong id="energyValue">0.000 kWh</strong></div>
+          </div>
+        </div>
+      </section>
 
       <section class="controls-panel" aria-label="AC controls">
         <div class="panel-heading">
@@ -76,12 +88,7 @@
             <span class="control-label">Power</span>
             <p class="control-help" id="powerHelp">Currently off</p>
           </div>
-          <button
-            class="power-button"
-            id="powerButton"
-            type="button"
-            aria-pressed="false"
-          >
+          <button class="power-button" id="powerButton" type="button" aria-pressed="false">
             <span class="power-symbol">⏻</span>
             <span id="powerButtonText">Turn on</span>
           </button>
@@ -92,13 +99,15 @@
             <span class="control-label">Temperature</span>
             <span class="control-help">16°–30°C</span>
           </div>
-
           <div class="temperature-control">
             <button class="round-button" id="tempDown" type="button" aria-label="Lower temperature">−</button>
-            <div class="temperature">
-              <span id="temperatureValue">24</span><span class="degree">°C</span>
-            </div>
+            <div class="temperature"><span id="temperatureValue">24</span><span class="degree">°C</span></div>
             <button class="round-button" id="tempUp" type="button" aria-label="Raise temperature">+</button>
+          </div>
+          <div class="preset-row" aria-label="Temperature presets">
+            <button class="preset-button" data-temperature="18" type="button">Boost · 18°</button>
+            <button class="preset-button" data-temperature="24" type="button">Comfort · 24°</button>
+            <button class="preset-button" data-temperature="26" type="button">Eco · 26°</button>
           </div>
         </div>
 
@@ -111,26 +120,31 @@
           </div>
         </div>
 
+        <div class="timer-section">
+          <div class="timer-copy">
+            <span class="control-label">Auto-off timer</span>
+            <span class="control-help" id="timerStatus">No timer set</span>
+          </div>
+          <div class="timer-controls">
+            <select id="timerSelect" aria-label="Choose timer duration">
+              <option value="1">1 minute</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+            </select>
+            <button class="timer-button" id="timerButton" type="button">Set timer</button>
+          </div>
+        </div>
+
         <div class="device-info">
-          <div>
-            <span class="info-label">Device</span>
-            <strong>Smart AC · AC-001</strong>
-          </div>
-          <div>
-            <span class="info-label">Connection</span>
-            <strong><span class="tiny-dot"></span> Connected (simulated)</strong>
-          </div>
-          <div>
-            <span class="info-label">Last command</span>
-            <strong id="lastCommand">Waiting for input</strong>
-          </div>
+          <div><span class="info-label">Device</span><strong>Smart AC · AC-001</strong></div>
+          <div><span class="info-label">Connection</span><strong><span class="tiny-dot"></span> Connected (simulated)</strong></div>
+          <div><span class="info-label">Last command</span><strong id="lastCommand">Waiting for input</strong></div>
         </div>
       </section>
     </section>
 
-    <footer>
-      Software-only simulation · No real AC or IoT device is connected
-    </footer>
+    <footer>Software-only simulation · No real AC or IoT device is connected</footer>
   </main>
 </body>
 </html>
