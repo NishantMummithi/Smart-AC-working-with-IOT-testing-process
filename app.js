@@ -12,6 +12,7 @@ const defaults = {
   timerEndsAt: null,
   fanSpeed: 3,
   swing: true,
+  occupantRoom: "drawing",
   lastCommand: "Waiting for input"
 };
 
@@ -24,6 +25,7 @@ function readSavedState() {
 }
 
 const state = readSavedState();
+if (state.occupantRoom === "drawing") state.isOn = false;
 const $ = (selector) => document.querySelector(selector);
 const powerButton = $("#powerButton");
 let lastTick = Date.now();
@@ -55,6 +57,19 @@ function updateDisplay(command) {
   $("#roomTemperature").textContent = `${state.roomTemperature.toFixed(1)}°C`;
   $("#roomMetric").textContent = `${state.roomTemperature.toFixed(1)}°C`;
   $("#energyValue").textContent = `${state.energyKwh.toFixed(3)} kWh`;
+  const personInAcRoom = state.occupantRoom === "ac";
+  $("#occupantFigure").classList.toggle("hidden", !personInAcRoom);
+  $("#occupantFigure").setAttribute("aria-hidden", String(!personInAcRoom));
+  $("#acRoomOccupancy").textContent = personInAcRoom ? "Person is here" : "Empty";
+  $("#drawingRoomOccupancy").textContent = personInAcRoom ? "Empty" : "Person is here";
+  $("#occupancyStatus").textContent = personInAcRoom
+    ? "Occupant is in the AC Room · AC is on"
+    : "Occupant is in the Drawing Room · AC is off";
+  document.querySelectorAll(".location-card").forEach((button) => {
+    const selected = button.dataset.occupantRoom === state.occupantRoom;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
   $("#fanSpeed").value = state.fanSpeed;
   $("#fanSpeedValue").textContent = `${state.fanSpeed} / 5`;
   $("#swingButton").textContent = state.swing ? "↕ On" : "↕ Off";
@@ -113,6 +128,27 @@ function updateDisplay(command) {
   $("#lastCommand").textContent = state.lastCommand;
   saveState();
 }
+
+function moveOccupant(room) {
+  const nextRoom = room === "ac" ? "ac" : "drawing";
+  if (nextRoom === state.occupantRoom) return;
+  state.occupantRoom = nextRoom;
+  state.isOn = nextRoom === "ac";
+  if (nextRoom === "drawing") state.timerEndsAt = null;
+  if (nextRoom === "ac" && state.autoRoomControl) {
+    state.temperature = recommendedRoomTemperature(state.roomTemperature);
+  }
+  const figure = $("#occupantFigure");
+  figure.classList.remove("teleporting");
+  updateDisplay(nextRoom === "ac"
+    ? "Occupant entered AC Room · AC turned on automatically"
+    : "Occupant left for Drawing Room · AC turned off automatically");
+  if (nextRoom === "ac") requestAnimationFrame(() => figure.classList.add("teleporting"));
+}
+
+document.querySelectorAll(".location-card").forEach((button) => {
+  button.addEventListener("click", () => moveOccupant(button.dataset.occupantRoom));
+});
 
 function setTemperature(value, commandPrefix = "Temperature set to") {
   state.autoComfort = false;
@@ -228,6 +264,10 @@ function runVoiceCommand(transcript) {
     state.autoComfort = false;
     state.temperature = recommendedRoomTemperature(state.roomTemperature);
     updateDisplay("Voice command · room auto temperature on");
+  } else if (/\\b(?:occupant|person).*(?:ac room|living room)\\b|\\b(?:enter|move to|go to).*(?:ac room|living room)\\b/.test(text)) {
+    moveOccupant("ac");
+  } else if (/\\b(?:occupant|person).*(?:drawing room)\\b|\\b(?:enter|move to|go to).*(?:drawing room)\\b/.test(text)) {
+    moveOccupant("drawing");
   } else {
     updateDisplay(`Voice heard: “${transcript}” · command not recognized`);
   }
