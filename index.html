@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#f2f5fa">
 <link rel="icon" type="image/svg+xml" href="assets/smart-ac-logo.svg">
-<title>Smart AC Simulator</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+<title>Smart AC Simulator</title><link rel="stylesheet" href="style.css"><script src="https://unpkg.com/html5-qrcode@2.3.9/html5-qrcode.min.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
 <section class="auth-screen" id="authScreen">
@@ -76,6 +76,16 @@
 <section class="controls-panel" aria-label="Phone AC controls">
 <div class="panel-heading"><div><p class="eyebrow">PHONE CONTROL</p><h2>My air conditioner</h2></div><span class="device-icon">❄</span></div>
 <div class="power-row"><div><span class="control-label">Power</span><p class="control-help" id="powerHelp">Currently off</p></div><button class="power-button" id="powerButton" type="button" aria-pressed="false"><span class="power-symbol">⏻</span><span id="powerButtonText">Turn on</span></button></div>
+<section class="qr-panel" aria-label="AC QR scanner">
+<div class="qr-panel-heading"><div><span class="control-label">AC QR setup</span><p class="control-help">Scan the code printed on your AC</p></div><button class="qr-open-button" id="qrOpenButton" type="button">▦ Scan AC QR</button></div>
+<div class="qr-workspace" id="qrWorkspace" hidden>
+<div id="qrReader" class="qr-reader"></div>
+<div class="qr-actions"><button id="qrStopButton" class="qr-secondary" type="button">Stop camera</button><label class="qr-upload-label" for="qrImageInput">Or choose a QR photo</label><input id="qrImageInput" type="file" accept="image/*" capture="environment"></div>
+<p class="qr-status" id="qrStatus" aria-live="polite">Camera starts after you tap Scan AC QR.</p>
+<div class="qr-result" id="qrResult" hidden><strong>QR contents</strong><pre id="qrValue"></pre><p>This code was read locally. It has not connected to the AC.</p></div>
+</div>
+<p class="qr-privacy-note">QR contents stay in this browser. Don’t share a scan if it contains setup credentials.</p>
+</section>
 <div class="voice-control"><button class="voice-button" id="voiceButton" type="button">🎙 Speak command</button><span class="voice-status" id="voiceStatus" aria-live="polite">Try “turn on AC” or “set temperature to 22”</span></div>
 <div class="temperature-section"><div class="section-title"><span class="control-label">Temperature</span><span class="control-help">16°–30°C</span></div><div class="temperature-control"><button class="round-button" id="tempDown" type="button" aria-label="Lower temperature">−</button><div class="temperature"><span id="temperatureValue">24</span><span class="degree">°C</span></div><button class="round-button" id="tempUp" type="button" aria-label="Raise temperature">+</button></div>
 <div class="preset-row" aria-label="Temperature presets"><button class="preset-button" data-temperature="18" type="button">Boost · 18°</button><button class="preset-button" data-temperature="24" type="button">Comfort · 24°</button><button class="preset-button" data-temperature="26" type="button">Eco · 26°</button></div></div>
