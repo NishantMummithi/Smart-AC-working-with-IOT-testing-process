@@ -1,26 +1,36 @@
 # Smart AC Simulator
 
-A responsive, software-only IoT demo for controlling a virtual air conditioner from a phone-style web interface.
+A responsive software-only IoT demo for controlling a virtual air conditioner from a phone-style web interface.
 
 ## Features
 
 - Virtual living room with an AC and a person holding a phone
-- AC power, temperature, and Cool, Fan, and Dry mode controls
-- Boost, Comfort, and Eco temperature presets
-- Virtual body-temperature slider with an optional auto-comfort demo rule
-- Simulated room temperature that changes while the AC runs
+- Power, temperature, Cool/Fan/Dry mode, and temperature presets
+- Voice commands for power, temperature, mode, fan speed, swing, and room auto temperature
+- Fan speed and air swing controls
+- Body-temperature comfort demo rule
+- Automatic AC target adjustment from the simulated room temperature
+- Simulated room temperature and estimated energy use
 - Auto-off countdown timer
-- Estimated energy-use display
-- Saves the current demo settings in the browser
+- Saves demo settings in the browser
+
+## Voice commands
+
+Tap **Speak command**, allow microphone access, and say one command at a time. Examples:
+
+- “Turn on AC”
+- “Turn off AC”
+- “Set temperature to 22”
+- “Cool mode”, “Fan mode”, or “Dry mode”
+- “High fan” or “Low fan”
+- “Swing on” or “Swing off”
+- “Automatic temperature”
+
+Voice recognition depends on browser support and microphone permission. Some browsers may use an online speech-recognition service.
 
 ## How to use
 
-Open the [Smart AC Simulator](https://nishantmummithi.github.io/Smart-AC-working-with-IOT-testing-process/) on a computer or phone.
-
-1. Tap **Turn on**.
-2. Adjust the set temperature, choose a preset, or select a mode.
-3. Move the virtual body-temperature slider and enable **Auto comfort** to see the demo rule adjust the AC target.
-4. Set an auto-off timer to try the countdown.
+Open the [Smart AC Simulator](https://nishantmummithi.github.io/Smart-AC-working-with-IOT-testing-process/) on a computer or phone. Use the remote controls or voice button to change the virtual AC state. Turn on **Room temperature automation** to let the demo adjust its target as the simulated room temperature changes.
 
 ## Technologies
 
@@ -30,4 +40,4 @@ Open the [Smart AC Simulator](https://nishantmummithi.github.io/Smart-AC-working
 
 ## Simulation note
 
-The room, body-temperature reading, device connection, timer, and energy figure are simulated in the browser. The body-temperature rule is only a simple project demonstration and is not medical advice. No physical AC, sensor, or IoT device is connected.
+The room temperature, body-temperature reading, connection, energy figure, and AC behavior are simulated in the browser. Voice and automation control only this virtual demo; no physical AC, sensor, or IoT device is connected. The body-temperature rule is a project demonstration and is not medical advice.
