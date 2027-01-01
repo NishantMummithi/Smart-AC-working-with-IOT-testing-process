@@ -1223,3 +1223,53 @@ body.dark-mode .toast { border-color: #34445b; background: #18263a; color: #e2ea
   .presence-actions { flex-direction: column; }
   .presence-buttons { width: 100%; }
 }
+
+/* QR reader panel */
+.qr-panel { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.qr-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qr-open-button {
+  padding: 9px 11px;
+  border: 1px solid #cfdcff;
+  border-radius: 8px;
+  background: #eff5ff;
+  color: #326ce5;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.qr-workspace { margin-top: 12px; }
+.qr-reader {
+  width: 100%;
+  max-width: 360px;
+  min-height: 16px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #101820;
+}
+.qr-reader video { border-radius: 9px; }
+.qr-actions { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+.qr-secondary {
+  padding: 7px 9px;
+  border: 1px solid #e2e8f1;
+  border-radius: 7px;
+  background: #fff;
+  color: #62718a;
+  cursor: pointer;
+  font-size: 9px;
+}
+.qr-upload-label { color: #3978f6; cursor: pointer; font-size: 9px; font-weight: 700; }
+#qrImageInput { width: 1px; height: 1px; overflow: hidden; opacity: 0; position: absolute; }
+.qr-status { margin: 9px 0 0; color: #738197; font-size: 9px; line-height: 1.5; }
+.qr-result { margin-top: 10px; padding: 10px; border: 1px solid #e6edf8; border-radius: 8px; background: #f8faff; }
+.qr-result strong { color: #40516a; font-size: 10px; }
+.qr-result pre { max-height: 120px; overflow: auto; margin: 7px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #34445c; font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.qr-result p, .qr-privacy-note { margin: 6px 0 0; color: #8996a9; font-size: 8px; line-height: 1.45; }
+body.dark-mode .qr-open-button { border-color: #4269a9; background: #1d3152; color: #a8c4ff; }
+body.dark-mode .qr-secondary, body.dark-mode .qr-result { border-color: #34445b; background: #18263a; color: #d3deed; }
+body.dark-mode .qr-result strong, body.dark-mode .qr-result pre { color: #e2eaf5; }
+@media (max-width: 430px) {
+  .qr-panel-heading { align-items: flex-start; flex-direction: column; }
+}
