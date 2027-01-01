@@ -1,24 +1,13 @@
 const STORAGE_KEY = "smartAcSimulatorState";
+const ACCOUNT_KEY = "smartAcDemoAccounts";
+const SESSION_KEY = "smartAcDemoSession";
 
 const defaults = {
-  isOn: false,
-  temperature: 24,
-  mode: "Cool",
-  bodyTemperature: 36.8,
-  autoComfort: false,
-  autoRoomControl: false,
-  roomTemperature: 29,
-  humidity: 55,
-  energyKwh: 0,
-  electricityRate: 8,
-  coolingStartTemp: 29,
-  timerEndsAt: null,
-  fanSpeed: 3,
-  swing: true,
-  occupantRoom: "drawing",
-  darkMode: false,
-  events: [],
-  lastCommand: "Waiting for input"
+  isOn: false, temperature: 24, mode: "Cool", bodyTemperature: 36.8,
+  autoComfort: false, autoRoomControl: false, roomTemperature: 29, humidity: 55,
+  energyKwh: 0, electricityRate: 8, coolingStartTemp: 29, timerEndsAt: null,
+  fanSpeed: 3, swing: true, occupantRoom: "drawing", darkMode: false,
+  events: [], lastCommand: "Waiting for input"
 };
 
 function readSavedState() {
@@ -35,9 +24,151 @@ if (state.occupantRoom === "drawing") state.isOn = false;
 const $ = (selector) => document.querySelector(selector);
 const powerButton = $("#powerButton");
 let lastTick = Date.now();
+let toastTimeout;
 
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function getAccounts() {
+  try {
+    const data = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch { return []; }
+}
+
+function saveAccounts(accounts) {
+  localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accounts));
+}
+
+function bytesToHex(bytes) {
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPassword(password, salt) {
+  const bytes = new TextEncoder().encode(salt + password);
+  return bytesToHex(await crypto.subtle.digest("SHA-256", bytes));
+}
+
+function setAuthMessage(message, isError = false) {
+  const alert = $("#authAlert");
+  alert.textContent = message;
+  alert.hidden = !message;
+  alert.classList.toggle("error", isError);
+}
+
+function showAuthForm(which, message = "", isError = false) {
+  const showLogin = which === "login";
+  $("#loginForm").hidden = !showLogin;
+  $("#signupForm").hidden = showLogin;
+  $("#authTitle").textContent = showLogin ? "Welcome back" : "Create your account";
+  $("#authSubtitle").textContent = showLogin
+    ? "Log in to open your virtual AC control panel."
+    : "Create a demo account. You’ll log in after signup to verify it.";
+  setAuthMessage(message, isError);
+}
+
+function openDashboard(account) {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: account.email, name: account.name }));
+  $("#accountName").textContent = account.name;
+  $("#authScreen").hidden = true;
+  $("#appMain").hidden = false;
+  updateDisplay();
+}
+
+function showLoginScreen(message = "") {
+  sessionStorage.removeItem(SESSION_KEY);
+  $("#appMain").hidden = true;
+  $("#authScreen").hidden = false;
+  showAuthForm("login", message);
+}
+
+$("#showSignup").addEventListener("click", () => showAuthForm("signup"));
+$("#showLogin").addEventListener("click", () => showAuthForm("login"));
+
+$("#signupForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = $("#signupName").value.trim();
+  const email = $("#signupEmail").value.trim().toLowerCase();
+  const password = $("#signupPassword").value;
+  const confirmation = $("#signupConfirm").value;
+
+  if (password.length < 8) return setAuthMessage("Use at least 8 characters for the demo password.", true);
+  if (password !== confirmation) return setAuthMessage("The passwords do not match. Try again.", true);
+  if (!window.crypto || !crypto.subtle) {
+    return setAuthMessage("This browser can’t create the demo account. Open the HTTPS GitHub Pages link in a current browser.", true);
+  }
+
+  try {
+    const accounts = getAccounts();
+    if (accounts.some((account) => account.email === email)) {
+      return setAuthMessage("An account with that email already exists in this browser. Please log in.", true);
+    }
+    const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+    const passwordHash = await hashPassword(password, salt);
+    accounts.push({ name, email, salt, passwordHash });
+    saveAccounts(accounts);
+    $("#signupForm").reset();
+    $("#loginEmail").value = email;
+    $("#loginPassword").value = "";
+    showAuthForm("login", "Account created. Log in now to verify it and open the simulator.");
+    $("#loginPassword").focus();
+  } catch {
+    setAuthMessage("Could not save this demo account in the browser.", true);
+  }
+});
+
+$("#loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const email = $("#loginEmail").value.trim().toLowerCase();
+  const password = $("#loginPassword").value;
+  try {
+    const account = getAccounts().find((item) => item.email === email);
+    if (!account) return setAuthMessage("No demo account found for that email. Create an account first.", true);
+    if (await hashPassword(password, account.salt) !== account.passwordHash) {
+      return setAuthMessage("Email or password is incorrect.", true);
+    }
+    $("#loginPassword").value = "";
+    openDashboard(account);
+  } catch {
+    setAuthMessage("Could not verify this demo login in the browser.", true);
+  }
+});
+
+$("#logoutButton").addEventListener("click", () => showLoginScreen("You are logged out. Log in to continue."));
+
+function restoreDemoSession() {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    if (!session) return showLoginScreen();
+    const account = getAccounts().find((item) => item.email === session.email);
+    if (!account) return showLoginScreen();
+    openDashboard(account);
+  } catch { showLoginScreen(); }
+}
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("visible");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove("visible"), 4200);
+}
+
+function sendRoomNotification(room) {
+  const message = room === "ac"
+    ? "You are in the AC Room. Turning on the AC."
+    : "You are in the Drawing Room. Turning off the AC.";
+  showToast(message);
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification("Smart AC · room change", {
+        body: message,
+        icon: "assets/smart-ac-logo.svg"
+      });
+    } catch {}
+  }
 }
 
 function addHistoryEvent(message) {
@@ -130,7 +261,6 @@ function updateDisplay(command) {
   $("#motionStatus").textContent = personInAcRoom
     ? "Motion sensor: person detected"
     : "Motion sensor: occupant away";
-
   document.querySelectorAll(".location-card").forEach((button) => {
     const selected = button.dataset.occupantRoom === state.occupantRoom;
     button.classList.toggle("selected", selected);
@@ -185,11 +315,9 @@ function updateDisplay(command) {
   const progressBar = $("#coolingProgressBar");
   const progressLabel = $("#coolingProgressLabel");
   let progress = 0;
-  if (!state.isOn) {
-    progressLabel.textContent = "AC is off";
-  } else if (state.mode === "Fan") {
-    progressLabel.textContent = "Fan mode · no cooling";
-  } else {
+  if (!state.isOn) progressLabel.textContent = "AC is off";
+  else if (state.mode === "Fan") progressLabel.textContent = "Fan mode · no cooling";
+  else {
     const span = Math.max(0.1, state.coolingStartTemp - state.temperature);
     progress = state.roomTemperature <= state.temperature + 0.2
       ? 100
@@ -234,6 +362,7 @@ function moveOccupant(room) {
     : "Occupant left for Drawing Room · AC turned off automatically");
   const destinationFigure = nextRoom === "ac" ? $("#acOccupant") : $("#drawingOccupant");
   requestAnimationFrame(() => destinationFigure.classList.add("teleporting"));
+  sendRoomNotification(nextRoom);
 }
 
 document.querySelectorAll(".location-card").forEach((button) => {
@@ -245,6 +374,22 @@ $("#awayButton").addEventListener("click", () => {
     updateDisplay("Quick Away · occupant already in Drawing Room");
   } else {
     moveOccupant("drawing");
+  }
+});
+
+$("#notificationButton").addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    showToast("Browser notifications are unavailable. In-page alerts will still appear.");
+    return;
+  }
+  try {
+    const permission = await Notification.requestPermission();
+    $("#notificationButton").textContent = permission === "granted" ? "Notifications on" : "Enable notifications";
+    showToast(permission === "granted"
+      ? "Phone notifications enabled for room changes."
+      : "Notifications were not enabled. In-page alerts will still appear.");
+  } catch {
+    showToast("Could not enable browser notifications. In-page alerts will still appear.");
   }
 });
 
@@ -352,7 +497,6 @@ $("#resetDemo").addEventListener("click", () => {
 function runVoiceCommand(transcript) {
   const text = transcript.toLowerCase().replace(/[.,!?]/g, " ").replace(/\s+/g, " ").trim();
   let match;
-
   if (/\b(turn|switch|power) on\b/.test(text) || /\bstart (the )?ac\b/.test(text)) {
     state.isOn = true;
     state.coolingStartTemp = state.roomTemperature;
@@ -395,7 +539,6 @@ const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecogni
 const voiceButton = $("#voiceButton");
 const voiceStatus = $("#voiceStatus");
 let recognition;
-
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
   recognition.lang = "en-US";
@@ -433,7 +576,6 @@ function simulateRoomAndEnergy() {
   const now = Date.now();
   const elapsedSeconds = Math.min((now - lastTick) / 1000, 10);
   lastTick = now;
-
   if (state.autoRoomControl) {
     const nextTarget = recommendedRoomTemperature(state.roomTemperature);
     if (nextTarget !== state.temperature) {
@@ -442,7 +584,6 @@ function simulateRoomAndEnergy() {
       addHistoryEvent(state.lastCommand);
     }
   }
-
   if (state.isOn) {
     const powerKw = estimatedPowerKw();
     state.energyKwh += powerKw * elapsedSeconds / 3600;
@@ -458,7 +599,6 @@ function simulateRoomAndEnergy() {
     if (state.roomTemperature < 29) state.roomTemperature = Math.min(29, state.roomTemperature + 0.012 * elapsedSeconds);
     if (state.humidity < 55) state.humidity = Math.min(55, state.humidity + 0.02 * elapsedSeconds);
   }
-
   if (state.timerEndsAt && now >= state.timerEndsAt) {
     state.isOn = false;
     state.timerEndsAt = null;
@@ -468,5 +608,21 @@ function simulateRoomAndEnergy() {
   updateDisplay();
 }
 
+function restoreDemoSession() {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    const account = session && getAccounts().find((item) => item.email === session.email);
+    if (account) openDashboard(account);
+    else showLoginScreen();
+  } catch { showLoginScreen(); }
+}
+
+if ("Notification" in window && Notification.permission === "granted") {
+  $("#notificationButton").textContent = "Notifications on";
+} else if (!("Notification" in window)) {
+  $("#notificationButton").textContent = "In-app alerts on";
+}
+
 updateDisplay();
+restoreDemoSession();
 setInterval(simulateRoomAndEnergy, 1000);
