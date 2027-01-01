@@ -1022,3 +1022,103 @@ footer {
   .room.room-pair { grid-template-columns: 1fr; height: auto; }
   .room-card { height: 255px; }
 }
+
+/* Demo improvements: sensors, costs, progress, history and theme */
+.header-actions { display: flex; align-items: center; gap: 16px; }
+.theme-toggle {
+  padding: 9px 11px;
+  border: 1px solid #e4eaf3;
+  border-radius: 8px;
+  background: #fff;
+  color: #52627a;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.presence-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.presence-actions .occupancy-status { margin: 0 0 3px; }
+.motion-status { color: #8793a5; font-size: 9px; }
+.away-button {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 1px solid #e4eaf3;
+  border-radius: 8px;
+  background: #fff;
+  color: #596a82;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+}
+.away-button:hover { border-color: #b9ccf9; color: var(--blue); }
+.room-sensor-control { margin-top: 14px; padding: 12px; border: 1px solid #edf0f5; border-radius: 10px; background: #fbfcfe; }
+.room-sensor-control label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.room-sensor-control strong { color: #34445c; font-size: 11px; }
+.room-sensor-control input { width: 100%; margin: 11px 0 0; accent-color: var(--blue); }
+.metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cost-metric small { color: #8491a4; font-size: 8px; line-height: 1.3; }
+.rate-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  color: #78869a;
+  font-size: 9px;
+}
+.rate-control span { margin-right: auto; }
+.rate-control input {
+  width: 64px;
+  padding: 5px 7px;
+  border: 1px solid #e2e8f1;
+  border-radius: 6px;
+  background: #fff;
+  color: #34445c;
+  font: inherit;
+  font-size: 10px;
+}
+.cooling-progress { margin-top: 14px; }
+.cooling-progress > div:first-child { display: flex; justify-content: space-between; gap: 8px; }
+.cooling-progress strong { color: #718098; font-size: 9px; font-weight: 600; }
+.progress-track { height: 8px; margin-top: 8px; overflow: hidden; border-radius: 9px; background: #eaf0f7; }
+.progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #78aaff, #3978f6); transition: width .5s ease; }
+.event-section { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
+.event-heading { display: flex; align-items: center; justify-content: space-between; }
+.event-heading button { border: 0; background: transparent; color: var(--blue); cursor: pointer; font-size: 9px; }
+.event-section ul { display: grid; gap: 6px; max-height: 116px; overflow-y: auto; margin: 9px 0 0; padding: 0; list-style: none; }
+.event-section li { display: flex; align-items: baseline; gap: 8px; padding: 7px 8px; border-radius: 7px; background: #f7f9fc; color: #52627a; font-size: 9px; line-height: 1.4; }
+.event-section time { flex: 0 0 auto; color: #98a3b2; font-size: 8px; }
+.reset-button { width: 100%; margin-top: 14px; padding: 9px; border: 1px solid #e3e9f1; border-radius: 8px; background: #fff; color: #66758a; cursor: pointer; font-size: 10px; font-weight: 700; }
+.reset-button:hover { border-color: #b9ccf9; color: var(--blue); }
+
+body.dark-mode {
+  --line: #29384d;
+  --muted: #9aa9be;
+  color: #e2eaf5;
+  background: radial-gradient(circle at 8% 5%, #182844 0, transparent 28%), #0c1422;
+}
+body.dark-mode .room-panel, body.dark-mode .controls-panel { border-color: #26354a; background: #121e30; box-shadow: 0 14px 36px #0003; }
+body.dark-mode h1, body.dark-mode h2, body.dark-mode .control-label { color: #e2eaf5; }
+body.dark-mode .eyebrow, body.dark-mode .connection, body.dark-mode .control-help, body.dark-mode .info-label, body.dark-mode footer { color: #9aa9be; }
+body.dark-mode .theme-toggle, body.dark-mode .away-button, body.dark-mode .reset-button,
+body.dark-mode .round-button, body.dark-mode .mode-button, body.dark-mode .preset-button,
+body.dark-mode .timer-controls select, body.dark-mode .rate-control input {
+  border-color: #34445b; background: #18263a; color: #d3deed;
+}
+body.dark-mode .mode-button.selected, body.dark-mode .preset-button.active, body.dark-mode .swing-button.enabled { border-color: #4269a9; background: #1d3152; color: #9fc0ff; }
+body.dark-mode .temperature, body.dark-mode .device-info strong, body.dark-mode .metric-card strong,
+body.dark-mode .room-sensor-control strong, body.dark-mode .rate-control input { color: #e2eaf5; }
+body.dark-mode .metric-card, body.dark-mode .room-sensor-control, body.dark-mode .event-section li { border-color: #29384d; background: #172438; }
+body.dark-mode .event-section li { color: #c8d4e4; }
+body.dark-mode .progress-track { background: #26364b; }
+body.dark-mode .power-button { background: #1d3152; color: #a8c4ff; }
+body.dark-mode .power-button.is-on { background: #15392f; color: #7fe0b8; }
+@media (max-width: 760px) {
+  .header-actions { gap: 8px; }
+  .connection { max-width: 115px; }
+}
+@media (max-width: 430px) {
+  .header-actions { align-items: flex-end; flex-direction: column; gap: 6px; }
+  .theme-toggle { padding: 7px 8px; }
+  .presence-actions { align-items: flex-start; }
+  .metrics { gap: 7px; }
+}
