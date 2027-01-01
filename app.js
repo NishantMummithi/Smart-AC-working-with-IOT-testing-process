@@ -40,7 +40,7 @@ function recommendedBodyTemperature(bodyTemperature) {
 }
 
 function recommendedRoomTemperature(roomTemperature) {
-  return Math.min(26, Math.max(20, Math.round(roomTemperature - 4)));
+  return Math.min(26, Math.max(24, Math.round(roomTemperature - 4)));
 }
 
 function formatRemaining(milliseconds) {
