@@ -4,7 +4,9 @@ A responsive software-only IoT demo for controlling a virtual air conditioner fr
 
 ## Features
 
-- Virtual living room with an AC and a person holding a phone
+- Virtual AC room and Drawing Room with a person holding a phone
+- Move the person between rooms; entering the AC Room turns the simulated AC on, and leaving for the Drawing Room turns it off
+- Animated up-and-down air swing in the virtual room
 - Power, temperature, Cool/Fan/Dry mode, and temperature presets
 - Voice commands for power, temperature, mode, fan speed, swing, and room auto temperature
 - Fan speed and air swing controls
@@ -25,6 +27,7 @@ Tap **Speak command**, allow microphone access, and say one command at a time. E
 - “High fan” or “Low fan”
 - “Swing on” or “Swing off”
 - “Automatic temperature”
+- “Move occupant to AC room” or “Move occupant to drawing room”
 
 Voice recognition depends on browser support and microphone permission. Some browsers may use an online speech-recognition service.
 
