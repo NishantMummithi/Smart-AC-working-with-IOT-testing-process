@@ -58,8 +58,10 @@ function updateDisplay(command) {
   $("#roomMetric").textContent = `${state.roomTemperature.toFixed(1)}°C`;
   $("#energyValue").textContent = `${state.energyKwh.toFixed(3)} kWh`;
   const personInAcRoom = state.occupantRoom === "ac";
-  $("#occupantFigure").classList.toggle("in-drawing", !personInAcRoom);
-  $("#occupantFigure").setAttribute("aria-hidden", "false");
+  $("#acOccupant").classList.toggle("hidden", !personInAcRoom);
+  $("#drawingOccupant").classList.toggle("hidden", personInAcRoom);
+  $("#acOccupant").setAttribute("aria-hidden", String(!personInAcRoom));
+  $("#drawingOccupant").setAttribute("aria-hidden", String(personInAcRoom));
   $("#acRoomOccupancy").textContent = personInAcRoom ? "Person is here" : "Empty";
   $("#drawingRoomOccupancy").textContent = personInAcRoom ? "Empty" : "Person is here";
   const occupantPowerStatus = state.isOn ? "AC is on" : "AC is off";
@@ -139,12 +141,13 @@ function moveOccupant(room) {
   if (nextRoom === "ac" && state.autoRoomControl) {
     state.temperature = recommendedRoomTemperature(state.roomTemperature);
   }
-  const figure = $("#occupantFigure");
-  figure.classList.remove("teleporting");
+  $("#acOccupant").classList.remove("teleporting");
+  $("#drawingOccupant").classList.remove("teleporting");
   updateDisplay(nextRoom === "ac"
     ? "Occupant entered AC Room · AC turned on automatically"
     : "Occupant left for Drawing Room · AC turned off automatically");
-  requestAnimationFrame(() => figure.classList.add("teleporting"));
+  const destinationFigure = nextRoom === "ac" ? $("#acOccupant") : $("#drawingOccupant");
+  requestAnimationFrame(() => destinationFigure.classList.add("teleporting"));
 }
 
 document.querySelectorAll(".location-card").forEach((button) => {
