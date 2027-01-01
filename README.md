@@ -2,45 +2,39 @@
 
 A responsive, software-only IoT demo for controlling a virtual air conditioner from a phone-style web interface.
 
+## Demo account flow
+
+1. Open the [Smart AC Simulator](https://nishantmummithi.github.io/Smart-AC-working-with-IOT-testing-process/).
+2. Choose **Create an account** and submit your name, email, and demo password.
+3. The app returns to the login form. Log in with the account you just created to verify it and open the simulator.
+4. Use **Log out** in the app header to return to login.
+
+This is a browser-only demonstration. Demo account details are stored in that browser and are not sent to a server. Do not use a real password. This is not secure production authentication.
+
+## Room movement and notifications
+
+The page cannot determine a person’s physical room from a phone by itself. For this software demo, selecting **AC Room** or **Drawing Room** simulates the phone’s room-location signal. The occupant moves between the two virtual scenes and the AC turns on or off. A visible in-page notification appears on each room change.
+
+Select **Enable notifications** to also request browser notifications while the page is open. Browser support and permission settings vary by device.
+
 ## Features
 
-- Separate AC Room and Drawing Room scenes displayed side by side
-- Virtual occupant movement with automatic AC power on/off
+- Side-by-side AC Room and Drawing Room scenes
+- Simulated occupant movement with automatic virtual AC power on/off
 - Phone and voice controls for power, temperature, mode, fan speed, and swing
 - Body-temperature and room-temperature automation demos
-- Editable virtual room temperature and simulated humidity
-- Cooling progress indicator
-- Estimated energy use and electricity cost, with an editable ₹/kWh rate
-- Recent activity history
-- Dark mode, Quick Away, and Reset Demo controls
-- Auto-off countdown timer and temperature presets
+- Virtual room temperature and humidity controls
+- Cooling progress indicator and recent activity history
+- Estimated energy use and electricity cost with an editable ₹/kWh rate
+- Dark mode, Quick Away, Reset Demo, and auto-off timer
 
 ## Electricity estimate
 
-The demo estimates energy from its simulated AC mode and fan speed. Cost is calculated as:
+The demo estimates energy from simulated AC mode and fan speed. Cost is calculated as:
 
 `estimated cost = simulated energy (kWh) × electricity rate (₹/kWh)`
 
-The default rate is ₹8 per kWh and can be changed in the simulator. It is an example rate, not a utility bill or a measured appliance reading.
-
-## Voice commands
-
-Tap **Speak command**, allow microphone access, and say one command at a time. Examples:
-
-- “Turn on AC”
-- “Turn off AC”
-- “Set temperature to 22”
-- “Cool mode”, “Fan mode”, or “Dry mode”
-- “High fan” or “Low fan”
-- “Swing on” or “Swing off”
-- “Automatic temperature”
-- “Move occupant to AC room” or “Move occupant to drawing room”
-
-Voice recognition depends on browser support and microphone permission. Some browsers may use an online speech-recognition service.
-
-## How to use
-
-Open the [Smart AC Simulator](https://nishantmummithi.github.io/Smart-AC-working-with-IOT-testing-process/) on a computer or phone. Move the occupant between the room scenes, adjust the virtual sensor controls, or use the phone remote.
+The default rate is ₹8 per kWh and can be changed in the simulator. It is an example rate, not a utility bill or measured appliance reading.
 
 ## Technologies
 
@@ -50,4 +44,4 @@ Open the [Smart AC Simulator](https://nishantmummithi.github.io/Smart-AC-working
 
 ## Simulation note
 
-Room temperature, humidity, body-temperature reading, device connection, energy use, cost, and AC behavior are simulated in the browser. Voice and automation only control this virtual demo; no physical AC, sensor, or IoT device is connected. The body-temperature rule is a project demonstration and is not medical advice.
+Room temperature, humidity, body-temperature reading, device connection, energy use, cost, and AC behavior are simulated in the browser. Voice, room selection, and notifications control or describe this virtual demo only. No physical AC, sensor, or indoor positioning system is connected. The body-temperature rule is a project demonstration and is not medical advice.
