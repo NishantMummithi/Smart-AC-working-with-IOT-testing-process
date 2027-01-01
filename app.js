@@ -136,6 +136,92 @@ $("#loginForm").addEventListener("submit", async (event) => {
 });
 
 $("#logoutButton").addEventListener("click", () => showLoginScreen("You are logged out. Log in to continue."));
+let qrScanner;
+let qrCameraRunning = false;
+let qrScanHandled = false;
+
+async function stopQrCamera() {
+  if (qrScanner && qrCameraRunning) {
+    try { await qrScanner.stop(); } catch {}
+  }
+  qrCameraRunning = false;
+}
+
+function showQrResult(decodedText) {
+  $("#qrValue").textContent = decodedText;
+  $("#qrResult").hidden = false;
+  $("#qrStatus").textContent = "QR code read locally. Check the contents; this did not connect to the AC.";
+  showToast("AC QR code scanned. Review the contents in the QR panel.");
+}
+
+$("#qrOpenButton").addEventListener("click", async () => {
+  const workspace = $("#qrWorkspace");
+  if (!workspace.hidden && qrCameraRunning) {
+    await stopQrCamera();
+    workspace.hidden = true;
+    $("#qrOpenButton").textContent = "▦ Scan AC QR";
+    return;
+  }
+  workspace.hidden = false;
+  $("#qrResult").hidden = true;
+  qrScanHandled = false;
+  $("#qrStatus").textContent = "Starting camera. Allow camera access if your browser asks.";
+  $("#qrOpenButton").textContent = "Close scanner";
+  if (!window.Html5Qrcode) {
+    $("#qrStatus").textContent = "QR scanner library did not load. Refresh the page and try again, or choose a QR photo below.";
+    return;
+  }
+  try {
+    if (!qrScanner) qrScanner = new Html5Qrcode("qrReader");
+    await qrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 },
+      async (decodedText) => {
+        if (qrScanHandled) return;
+        qrScanHandled = true;
+        showQrResult(decodedText);
+        await stopQrCamera();
+        $("#qrOpenButton").textContent = "Scan again";
+      },
+      () => {}
+    );
+    qrCameraRunning = true;
+  } catch (error) {
+    qrCameraRunning = false;
+    $("#qrStatus").textContent = "Could not start the camera. Check camera permission, then try a QR photo.";
+    $("#qrOpenButton").textContent = "Try camera again";
+  }
+});
+
+$("#qrStopButton").addEventListener("click", async () => {
+  await stopQrCamera();
+  $("#qrStatus").textContent = "Camera stopped. You can choose a QR photo or scan again.";
+  $("#qrOpenButton").textContent = "Scan again";
+});
+
+$("#qrImageInput").addEventListener("change", async (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  await stopQrCamera();
+  $("#qrWorkspace").hidden = false;
+  $("#qrResult").hidden = true;
+  $("#qrStatus").textContent = "Reading the selected image locally…";
+  if (!window.Html5Qrcode) {
+    $("#qrStatus").textContent = "QR scanner library did not load. Refresh the page and try again.";
+    return;
+  }
+  try {
+    if (!qrScanner) qrScanner = new Html5Qrcode("qrReader");
+    const decodedText = await qrScanner.scanFile(file, true);
+    showQrResult(decodedText);
+    $("#qrOpenButton").textContent = "Scan again";
+  } catch {
+    $("#qrStatus").textContent = "No readable QR code found in that image. Try a clearer photo.";
+  } finally {
+    event.target.value = "";
+  }
+});
+
 
 function restoreDemoSession() {
   try {
