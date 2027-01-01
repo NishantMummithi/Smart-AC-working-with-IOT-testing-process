@@ -264,9 +264,9 @@ function runVoiceCommand(transcript) {
     state.autoComfort = false;
     state.temperature = recommendedRoomTemperature(state.roomTemperature);
     updateDisplay("Voice command · room auto temperature on");
-  } else if (/\\b(?:occupant|person).*(?:ac room|living room)\\b|\\b(?:enter|move to|go to).*(?:ac room|living room)\\b/.test(text)) {
+  } else if (/\b(?:occupant|person).*(?:ac room|living room)\b|\b(?:enter|move to|go to).*(?:ac room|living room)\b/.test(text)) {
     moveOccupant("ac");
-  } else if (/\\b(?:occupant|person).*(?:drawing room)\\b|\\b(?:enter|move to|go to).*(?:drawing room)\\b/.test(text)) {
+  } else if (/\b(?:occupant|person).*(?:drawing room)\b|\b(?:enter|move to|go to).*(?:drawing room)\b/.test(text)) {
     moveOccupant("drawing");
   } else {
     updateDisplay(`Voice heard: “${transcript}” · command not recognized`);
