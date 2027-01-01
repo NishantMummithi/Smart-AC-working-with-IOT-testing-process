@@ -932,3 +932,93 @@ footer {
   .room .ac-unit { top: 92px; }
   .room .airflow { top: 195px; }
 }
+
+/* Render each virtual room as its own adjacent room card */
+.room.room-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  height: 350px;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+.room-card {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #dfe7f1;
+  border-radius: 13px;
+  background: linear-gradient(#e8f2ff 0%, #f5f8fc 76%, #e7edf4 76%);
+  box-shadow: 0 5px 14px #4155750b;
+}
+.drawing-room-card {
+  background: linear-gradient(#f4eee6 0%, #fbf8f3 76%, #e9dfd4 76%);
+}
+.room-card .room-scene-label { top: 12px; left: 12px; z-index: 5; }
+.room-card .window { top: 39px; left: 12px; width: 80px; height: 59px; border-width: 5px; }
+.room-pair .ac-room-card .ac-unit {
+  top: 82px;
+  left: 50%;
+  width: min(220px, 84%);
+  height: 94px;
+  padding: 11px 13px;
+  transform: translateX(-50%);
+}
+.room-pair .ac-room-card .airflow {
+  top: 181px;
+  left: 50%;
+  width: 72%;
+  height: 72px;
+  transform: translateX(-50%);
+}
+.room-pair .room-person {
+  z-index: 4;
+  right: auto;
+  bottom: 17%;
+  left: 7%;
+  width: 68px;
+  transition: opacity .2s ease, transform .25s ease;
+}
+.room-pair .room-person svg { width: 62px; height: 120px; }
+.room-pair .room-person.hidden { display: none; }
+.room-pair .room-person.teleporting { animation: occupantArrive .3s ease-out; }
+.room-pair .room-temp-badge { top: 11px; right: 9px; padding: 5px 6px; z-index: 5; }
+.room-pair .room-floor { z-index: 1; }
+.drawing-room-card .drawing-window {
+  top: 39px;
+  left: 12px;
+  right: auto;
+  width: 60px;
+  height: 58px;
+}
+.drawing-room-card .wall-art { top: 47px; right: 12px; width: 57px; height: 45px; }
+.drawing-room-card .drawing-sofa {
+  right: 10px;
+  bottom: 23%;
+  width: 72%;
+  height: 53px;
+}
+.drawing-room-card .drawing-sofa::before { top: -18px; height: 29px; }
+.drawing-room-card .drawing-sofa span { height: 47px; }
+.drawing-room-card .plant { right: 5px; bottom: 22%; transform: scale(.78); transform-origin: bottom right; }
+@media (max-width: 520px) {
+  .room.room-pair { gap: 7px; height: 285px; }
+  .room-card { border-radius: 10px; }
+  .room-card .room-scene-label { left: 7px; font-size: 7px; letter-spacing: .6px; }
+  .room-card .window { top: 35px; left: 7px; width: 55px; height: 47px; }
+  .room-pair .ac-room-card .ac-unit { top: 83px; width: 88%; height: 81px; padding: 8px; }
+  .room-pair .ac-room-card .airflow { top: 166px; width: 82%; }
+  .room-pair .room-person { left: 4%; bottom: 14%; width: 53px; }
+  .room-pair .room-person svg { width: 50px; height: 99px; }
+  .room-pair .room-temp-badge { top: 29px; right: 4px; font-size: 7px; }
+  .drawing-room-card .drawing-window { top: 35px; left: 7px; width: 42px; height: 46px; }
+  .drawing-room-card .wall-art { top: 40px; right: 7px; width: 40px; height: 35px; }
+  .drawing-room-card .drawing-sofa { right: 5px; width: 75%; height: 42px; }
+  .drawing-room-card .drawing-sofa::before { top: -14px; height: 23px; }
+}
+@media (max-width: 340px) {
+  .room.room-pair { grid-template-columns: 1fr; height: auto; }
+  .room-card { height: 255px; }
+}
