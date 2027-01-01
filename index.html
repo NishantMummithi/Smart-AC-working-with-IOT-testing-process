@@ -27,9 +27,14 @@
 <section class="controls-panel" aria-label="Phone AC controls">
 <div class="panel-heading"><div><p class="eyebrow">PHONE CONTROL</p><h2>My air conditioner</h2></div><span class="device-icon">❄</span></div>
 <div class="power-row"><div><span class="control-label">Power</span><p class="control-help" id="powerHelp">Currently off</p></div><button class="power-button" id="powerButton" type="button" aria-pressed="false"><span class="power-symbol">⏻</span><span id="powerButtonText">Turn on</span></button></div>
+<div class="voice-control"><button class="voice-button" id="voiceButton" type="button">🎙 Speak command</button><span class="voice-status" id="voiceStatus" aria-live="polite">Try “turn on AC” or “set temperature to 22”</span></div>
 <div class="temperature-section"><div class="section-title"><span class="control-label">Temperature</span><span class="control-help">16°–30°C</span></div><div class="temperature-control"><button class="round-button" id="tempDown" type="button" aria-label="Lower temperature">−</button><div class="temperature"><span id="temperatureValue">24</span><span class="degree">°C</span></div><button class="round-button" id="tempUp" type="button" aria-label="Raise temperature">+</button></div>
 <div class="preset-row" aria-label="Temperature presets"><button class="preset-button" data-temperature="18" type="button">Boost · 18°</button><button class="preset-button" data-temperature="24" type="button">Comfort · 24°</button><button class="preset-button" data-temperature="26" type="button">Eco · 26°</button></div></div>
 <div class="mode-section"><span class="control-label">Mode</span><div class="mode-buttons"><button class="mode-button selected" data-mode="Cool" type="button">❄ Cool</button><button class="mode-button" data-mode="Fan" type="button">◉ Fan</button><button class="mode-button" data-mode="Dry" type="button">◌ Dry</button></div></div>
+<div class="extra-controls">
+<label class="fan-control" for="fanSpeed"><span class="control-label">Fan speed</span><span class="fan-value" id="fanSpeedValue">3 / 5</span><input id="fanSpeed" type="range" min="1" max="5" step="1" value="3"></label>
+<div class="swing-control"><span class="control-label">Air swing</span><button class="swing-button enabled" id="swingButton" type="button" aria-pressed="true">↕ On</button></div>
+</div>
 <section class="comfort-section" aria-label="Body temperature comfort simulation">
 <div class="comfort-heading"><div><span class="control-label">Person comfort sensor</span><p class="control-help">Virtual body temperature input</p></div><span class="auto-badge" id="autoBadge">MANUAL</span></div>
 <label class="body-temp-label" for="bodyTempSlider"><span>Body temperature</span><strong id="bodyTempValue">36.8°C</strong></label>
@@ -37,11 +42,16 @@
 <button class="auto-button" id="autoComfortButton" type="button" aria-pressed="false">Enable auto comfort</button>
 <p class="comfort-note" id="comfortNote">Enable the demo rule to suggest an AC setting from this virtual reading.</p>
 </section>
+<section class="room-auto-section" aria-label="Automatic room temperature control">
+<div class="comfort-heading"><div><span class="control-label">Room temperature automation</span><p class="control-help">Adjust target as the simulated room changes</p></div><span class="auto-badge" id="roomAutoBadge">MANUAL</span></div>
+<button class="auto-button" id="roomAutoButton" type="button" aria-pressed="false">Enable room auto temperature</button>
+<p class="comfort-note" id="roomAutoNote">Demo rule: keep the AC target about 4°C below the room reading.</p>
+</section>
 <div class="timer-section"><div class="timer-copy"><span class="control-label">Auto-off timer</span><span class="control-help" id="timerStatus">No timer set</span></div><div class="timer-controls"><select id="timerSelect" aria-label="Choose timer duration"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select><button class="timer-button" id="timerButton" type="button">Set timer</button></div></div>
 <div class="device-info"><div><span class="info-label">Device</span><strong>Smart AC · AC-001</strong></div><div><span class="info-label">Connection</span><strong><span class="tiny-dot"></span> Connected (simulated)</strong></div><div><span class="info-label">Last command</span><strong id="lastCommand">Waiting for input</strong></div></div>
 </section>
 </section>
-<footer>Software-only simulation · Body temperature and energy are simulated estimates · No real AC or IoT device is connected</footer>
+<footer>Software-only simulation · Voice and room temperature controls operate the virtual AC only · No real AC or IoT device is connected</footer>
 </main>
 </body>
 </html>
