@@ -62,9 +62,10 @@ function updateDisplay(command) {
   $("#occupantFigure").setAttribute("aria-hidden", "false");
   $("#acRoomOccupancy").textContent = personInAcRoom ? "Person is here" : "Empty";
   $("#drawingRoomOccupancy").textContent = personInAcRoom ? "Empty" : "Person is here";
+  const occupantPowerStatus = state.isOn ? "AC is on" : "AC is off";
   $("#occupancyStatus").textContent = personInAcRoom
-    ? "Occupant is in the AC Room · AC is on"
-    : "Occupant is in the Drawing Room · AC is off";
+    ? `Occupant is in the AC Room · ${occupantPowerStatus}`
+    : `Occupant is in the Drawing Room · ${occupantPowerStatus}`;
   document.querySelectorAll(".location-card").forEach((button) => {
     const selected = button.dataset.occupantRoom === state.occupantRoom;
     button.classList.toggle("selected", selected);
