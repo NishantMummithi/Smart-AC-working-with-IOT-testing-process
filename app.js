@@ -135,7 +135,7 @@ $("#loginForm").addEventListener("submit", async (event) => {
   }
 });
 
-$("#logoutButton").addEventListener("click", () => showLoginScreen("You are logged out. Log in to continue."));
+$("#logoutButton").addEventListener("click", async () => { await stopQrCamera(); showLoginScreen("You are logged out. Log in to continue."); });
 let qrScanner;
 let qrCameraRunning = false;
 let qrScanHandled = false;
@@ -168,7 +168,7 @@ $("#qrOpenButton").addEventListener("click", async () => {
   $("#qrStatus").textContent = "Starting camera. Allow camera access if your browser asks.";
   $("#qrOpenButton").textContent = "Close scanner";
   if (!window.Html5Qrcode) {
-    $("#qrStatus").textContent = "QR scanner library did not load. Refresh the page and try again, or choose a QR photo below.";
+    $("#qrStatus").textContent = "QR scanner library did not load. Refresh the page and try again.";
     return;
   }
   try {
