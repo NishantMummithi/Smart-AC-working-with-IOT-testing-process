@@ -139,6 +139,21 @@ $("#logoutButton").addEventListener("click", async () => { await stopQrCamera();
 let qrScanner;
 let qrCameraRunning = false;
 let qrScanHandled = false;
+let qrLibraryLoadPromise;
+
+async function ensureQrLibrary() {
+  if (window.Html5Qrcode) return true;
+  if (!qrLibraryLoadPromise) {
+    qrLibraryLoadPromise = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.9/html5-qrcode.min.js";
+      script.onload = () => resolve(Boolean(window.Html5Qrcode));
+      script.onerror = () => resolve(false);
+      document.head.append(script);
+    });
+  }
+  return qrLibraryLoadPromise;
+}
 
 async function stopQrCamera() {
   if (qrScanner && qrCameraRunning) {
@@ -167,14 +182,19 @@ $("#qrOpenButton").addEventListener("click", async () => {
   qrScanHandled = false;
   $("#qrStatus").textContent = "Starting camera. Allow camera access if your browser asks.";
   $("#qrOpenButton").textContent = "Close scanner";
-  if (!window.Html5Qrcode) {
-    $("#qrStatus").textContent = "QR scanner library did not load. Refresh the page and try again.";
+  if (!(await ensureQrLibrary())) {
+    $("#qrStatus").textContent = "QR scanner could not load. Check your internet connection and refresh the page.";
     return;
   }
   try {
     if (!qrScanner) qrScanner = new Html5Qrcode("qrReader");
+    let cameras = [];
+    try { cameras = await Html5Qrcode.getCameras(); } catch {}
+    const rearCamera = cameras.find((camera) => /back|rear|environment/i.test(camera.label));
+    const selectedCamera = rearCamera || cameras[cameras.length - 1];
+    const cameraSource = selectedCamera ? selectedCamera.id : { facingMode: "environment" };
     await qrScanner.start(
-      { facingMode: "environment" },
+      cameraSource,
       { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 },
       async (decodedText) => {
         if (qrScanHandled) return;
@@ -188,7 +208,12 @@ $("#qrOpenButton").addEventListener("click", async () => {
     qrCameraRunning = true;
   } catch (error) {
     qrCameraRunning = false;
-    $("#qrStatus").textContent = "Could not start the camera. Check camera permission, then try a QR photo.";
+    const reason = error && error.name === "NotAllowedError"
+      ? "Camera permission was blocked. Allow camera access for this site in browser settings."
+      : error && error.name === "NotFoundError"
+        ? "No camera was found. Try choosing a QR photo instead."
+        : "Camera could not start (" + (error && error.name ? error.name : "unknown error") + "). Try allowing camera access or choose a QR photo.";
+    $("#qrStatus").textContent = reason;
     $("#qrOpenButton").textContent = "Try camera again";
   }
 });
@@ -206,8 +231,8 @@ $("#qrImageInput").addEventListener("change", async (event) => {
   $("#qrWorkspace").hidden = false;
   $("#qrResult").hidden = true;
   $("#qrStatus").textContent = "Reading the selected image locally…";
-  if (!window.Html5Qrcode) {
-    $("#qrStatus").textContent = "QR scanner library did not load. Refresh the page and try again.";
+  if (!(await ensureQrLibrary())) {
+    $("#qrStatus").textContent = "QR scanner could not load. Check your internet connection and refresh the page.";
     return;
   }
   try {
