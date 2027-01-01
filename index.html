@@ -6,8 +6,32 @@
 <title>Smart AC Simulator</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
 </head>
 <body>
-<main class="app">
-<header class="topbar"><div class="brand"><img class="brand-logo" src="assets/smart-ac-logo.svg" alt="Smart AC logo"><div><p class="eyebrow">IOT PROJECT DEMO</p><h1>Smart AC</h1></div></div><div class="header-actions"><div class="connection"><span class="connection-dot"></span> Simulated device online</div><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Dark mode</button></div></header>
+<section class="auth-screen" id="authScreen">
+<div class="auth-card">
+<img class="auth-logo" src="assets/smart-ac-logo.svg" alt="Smart AC logo">
+<p class="eyebrow">SMART AC · DEMO ACCOUNT</p>
+<h1 id="authTitle">Welcome back</h1>
+<p class="auth-subtitle" id="authSubtitle">Log in to open your virtual AC control panel.</p>
+<p class="auth-alert" id="authAlert" role="status" hidden></p>
+<form id="loginForm" class="auth-form">
+<label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
+<label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+<button class="auth-primary" type="submit">Log in</button>
+<button class="auth-link" id="showSignup" type="button">Create an account</button>
+</form>
+<form id="signupForm" class="auth-form" hidden>
+<label>Your name<input id="signupName" type="text" autocomplete="name" maxlength="40" required></label>
+<label>Email<input id="signupEmail" type="email" autocomplete="email" required></label>
+<label>Password<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+<label>Confirm password<input id="signupConfirm" type="password" autocomplete="new-password" minlength="8" required></label>
+<button class="auth-primary" type="submit">Create account</button>
+<button class="auth-link" id="showLogin" type="button">Back to log in</button>
+</form>
+<p class="auth-demo-note">Demo account is stored in this browser only. Don’t use a real password. This is not secure production authentication.</p>
+</div>
+</section>
+<main class="app" id="appMain" hidden>
+<header class="topbar"><div class="brand"><img class="brand-logo" src="assets/smart-ac-logo.svg" alt="Smart AC logo"><div><p class="eyebrow">IOT PROJECT DEMO</p><h1>Smart AC</h1></div></div><div class="header-actions"><div class="signed-in-user">Signed in as <strong id="accountName">Demo user</strong><button id="logoutButton" type="button">Log out</button></div><div class="connection"><span class="connection-dot"></span> Simulated device online</div><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Dark mode</button></div></header>
 <section class="dashboard">
 <section class="room-panel" aria-label="Virtual room">
 <div class="room-heading"><div><p class="eyebrow">VIRTUAL ROOM</p><h2>Virtual home</h2></div><span class="room-tag">DEMO MODE</span></div>
@@ -32,12 +56,12 @@
 </div>
 <div class="room-caption"><span class="status-indicator off" id="statusIndicator"></span><span id="roomStatus">AC is turned off</span></div>
 <div class="occupant-picker">
-<span class="control-label">Move occupant for the demo</span>
+<span class="control-label">Phone room detection · demo</span>
 <div class="occupant-rooms" role="group" aria-label="Choose occupant room">
 <button class="location-card" data-occupant-room="ac" type="button" aria-pressed="false"><span class="location-symbol">❄</span><span><strong>AC Room</strong><small id="acRoomOccupancy">Empty</small></span></button>
 <button class="location-card selected" data-occupant-room="drawing" type="button" aria-pressed="true"><span class="location-symbol">🖼</span><span><strong>Drawing Room</strong><small id="drawingRoomOccupancy">Person is here</small></span></button>
 </div>
-<div class="presence-actions"><div><p class="occupancy-status" id="occupancyStatus" aria-live="polite">Occupant is in the Drawing Room · AC is off</p><span class="motion-status" id="motionStatus">Motion sensor: occupant away</span></div><button class="away-button" id="awayButton" type="button">Quick Away</button></div>
+<div class="presence-actions"><div><p class="occupancy-status" id="occupancyStatus" aria-live="polite">Occupant is in the Drawing Room · AC is off</p><span class="motion-status" id="motionStatus">Motion sensor: occupant away</span></div><div class="presence-buttons"><button class="notify-button" id="notificationButton" type="button">Enable notifications</button><button class="away-button" id="awayButton" type="button">Quick Away</button></div></div>
 </div>
 <div class="room-sensor-control"><label for="roomTempSlider"><span class="control-label">Virtual room temperature</span><strong id="roomTempSliderValue">29.0°C</strong></label><input id="roomTempSlider" type="range" min="18" max="35" step="0.5" value="29"></div>
 <div class="metrics">
@@ -78,7 +102,8 @@
 <button class="reset-button" id="resetDemo" type="button">↺ Reset demo</button>
 </section>
 </section>
-<footer>Software-only simulation · Voice and room temperature controls operate the virtual AC only · No real AC or IoT device is connected</footer>
+<footer>Software-only simulation · Room selection simulates phone location · No real AC or IoT device is connected</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 </body>
 </html>
