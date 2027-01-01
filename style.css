@@ -711,3 +711,67 @@ footer {
   .voice-button { width: 100%; }
   .extra-controls { gap: 10px; }
 }
+
+/* Occupant room selector and visible vertical swing airflow */
+.occupant-picker { margin-top: 16px; }
+.occupant-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
+.location-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e7ebf2;
+  border-radius: 10px;
+  background: #fff;
+  color: #4c5b70;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.location-card:hover { transform: translateY(-1px); border-color: #b9ccf9; }
+.location-card.selected { border-color: #abc5ff; background: #f0f5ff; }
+.location-symbol {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: #edf3ff;
+  font-size: 15px;
+}
+.location-card > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.location-card strong { color: #35445a; font-size: 10px; }
+.location-card small { color: #8592a5; font-size: 9px; }
+.occupancy-status { margin: 9px 0 0; color: #738197; font-size: 9px; line-height: 1.4; }
+.room-person.hidden { display: none; }
+.room-person.teleporting { animation: occupantArrive .35s ease-out; }
+@keyframes occupantArrive {
+  from { opacity: 0; transform: translateY(7px) scale(.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.airflow span {
+  display: grid;
+  width: 34px;
+  height: 52px;
+  place-items: center;
+  background: none;
+  color: #4f8bf4;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.airflow.swinging span { animation: verticalSwing 1.15s ease-in-out infinite; }
+.airflow.swinging span:nth-child(2) { animation-delay: .18s; }
+.airflow.swinging span:nth-child(3) { animation-delay: .36s; }
+.airflow:not(.swinging) span { animation: none; opacity: .55; }
+@keyframes verticalSwing {
+  0%, 100% { transform: translateY(-9px); opacity: .48; }
+  50% { transform: translateY(9px); opacity: 1; }
+}
+@media (max-width: 420px) {
+  .location-card { padding: 8px 6px; gap: 6px; }
+  .location-symbol { width: 28px; height: 28px; }
+  .location-card strong { font-size: 9px; }
+}
