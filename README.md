@@ -4,8 +4,9 @@ A responsive software-only IoT demo for controlling a virtual air conditioner fr
 
 ## Features
 
-- Virtual AC room and Drawing Room with a person holding a phone
-- Move the person between rooms; entering the AC Room turns the simulated AC on, and leaving for the Drawing Room turns it off
+- Two separate virtual room scenes displayed side by side: AC Room and Drawing Room
+- A person holding a phone appears in whichever room is selected
+- The person visibly moves between the separate room scenes; entering the AC Room turns the simulated AC on, and moving to the Drawing Room turns it off
 - Animated up-and-down air swing in the virtual room
 - Power, temperature, Cool/Fan/Dry mode, and temperature presets
 - Voice commands for power, temperature, mode, fan speed, swing, and room auto temperature
