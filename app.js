@@ -8,19 +8,25 @@ const defaults = {
   autoComfort: false,
   autoRoomControl: false,
   roomTemperature: 29,
+  humidity: 55,
   energyKwh: 0,
+  electricityRate: 8,
+  coolingStartTemp: 29,
   timerEndsAt: null,
   fanSpeed: 3,
   swing: true,
   occupantRoom: "drawing",
+  darkMode: false,
+  events: [],
   lastCommand: "Waiting for input"
 };
 
 function readSavedState() {
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return { ...defaults, ...saved, events: Array.isArray(saved.events) ? saved.events : [] };
   } catch {
-    return { ...defaults };
+    return { ...defaults, events: [] };
   }
 }
 
@@ -32,6 +38,32 @@ let lastTick = Date.now();
 
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function addHistoryEvent(message) {
+  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.events.unshift({ time, message });
+  state.events = state.events.slice(0, 8);
+}
+
+function renderHistory() {
+  const list = $("#eventList");
+  list.replaceChildren();
+  if (!state.events.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No activity yet";
+    list.append(empty);
+    return;
+  }
+  state.events.forEach((entry) => {
+    const item = document.createElement("li");
+    const time = document.createElement("time");
+    const text = document.createElement("span");
+    time.textContent = entry.time;
+    text.textContent = entry.message;
+    item.append(time, text);
+    list.append(item);
+  });
 }
 
 function recommendedBodyTemperature(bodyTemperature) {
@@ -47,16 +79,43 @@ function recommendedRoomTemperature(roomTemperature) {
 
 function formatRemaining(milliseconds) {
   const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
-  return `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(totalSeconds % 60).padStart(2, "0")}`;
+  return String(Math.floor(totalSeconds / 60)).padStart(2, "0") + ":" +
+    String(totalSeconds % 60).padStart(2, "0");
+}
+
+function estimatedPowerKw() {
+  if (state.mode === "Cool") return 0.8 + state.fanSpeed * 0.1;
+  if (state.mode === "Dry") return 0.6 + state.fanSpeed * 0.06;
+  return 0.02 + state.fanSpeed * 0.03;
+}
+
+function fanDescription() {
+  if (state.fanSpeed <= 2) return "Low";
+  if (state.fanSpeed === 3) return "Medium";
+  return "High";
 }
 
 function updateDisplay(command) {
+  if (command) {
+    state.lastCommand = command;
+    addHistoryEvent(command);
+  }
+
   $("#temperatureValue").textContent = state.temperature;
-  $("#bodyTempValue").textContent = `${state.bodyTemperature.toFixed(1)}°C`;
+  $("#bodyTempValue").textContent = state.bodyTemperature.toFixed(1) + "°C";
   $("#bodyTempSlider").value = state.bodyTemperature;
-  $("#roomTemperature").textContent = `${state.roomTemperature.toFixed(1)}°C`;
-  $("#roomMetric").textContent = `${state.roomTemperature.toFixed(1)}°C`;
-  $("#energyValue").textContent = `${state.energyKwh.toFixed(3)} kWh`;
+  $("#roomTemperature").textContent = state.roomTemperature.toFixed(1) + "°C";
+  $("#roomMetric").textContent = state.roomTemperature.toFixed(1) + "°C";
+  $("#roomTempSlider").value = state.roomTemperature;
+  $("#roomTempSliderValue").textContent = state.roomTemperature.toFixed(1) + "°C";
+  $("#humidityValue").textContent = Math.round(state.humidity) + "%";
+  $("#energyValue").textContent = state.energyKwh.toFixed(3) + " kWh";
+  $("#electricityRate").value = state.electricityRate;
+  $("#costValue").textContent = "₹" + (state.energyKwh * state.electricityRate).toFixed(2);
+  $("#costHourly").textContent = state.isOn
+    ? "≈ ₹" + (estimatedPowerKw() * state.electricityRate).toFixed(2) + " per hour"
+    : "AC is off";
+
   const personInAcRoom = state.occupantRoom === "ac";
   $("#acOccupant").classList.toggle("hidden", !personInAcRoom);
   $("#drawingOccupant").classList.toggle("hidden", personInAcRoom);
@@ -66,15 +125,20 @@ function updateDisplay(command) {
   $("#drawingRoomOccupancy").textContent = personInAcRoom ? "Empty" : "Person is here";
   const occupantPowerStatus = state.isOn ? "AC is on" : "AC is off";
   $("#occupancyStatus").textContent = personInAcRoom
-    ? `Occupant is in the AC Room · ${occupantPowerStatus}`
-    : `Occupant is in the Drawing Room · ${occupantPowerStatus}`;
+    ? "Occupant is in the AC Room · " + occupantPowerStatus
+    : "Occupant is in the Drawing Room · " + occupantPowerStatus;
+  $("#motionStatus").textContent = personInAcRoom
+    ? "Motion sensor: person detected"
+    : "Motion sensor: occupant away";
+
   document.querySelectorAll(".location-card").forEach((button) => {
     const selected = button.dataset.occupantRoom === state.occupantRoom;
     button.classList.toggle("selected", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
+
   $("#fanSpeed").value = state.fanSpeed;
-  $("#fanSpeedValue").textContent = `${state.fanSpeed} / 5`;
+  $("#fanSpeedValue").textContent = fanDescription() + " · " + state.fanSpeed + " / 5";
   $("#swingButton").textContent = state.swing ? "↕ On" : "↕ Off";
   $("#swingButton").classList.toggle("enabled", state.swing);
   $("#swingButton").setAttribute("aria-pressed", String(state.swing));
@@ -86,10 +150,12 @@ function updateDisplay(command) {
   $("#acUnit").classList.toggle("running", state.isOn);
   $("#airflow").classList.toggle("visible", state.isOn);
   $("#airflow").classList.toggle("swinging", state.swing);
-  $("#airflow").style.animationDuration = `${Math.max(0.6, 2.1 - state.fanSpeed * 0.25)}s`;
+  $("#airflow").style.animationDuration = Math.max(0.6, 2.1 - state.fanSpeed * 0.25) + "s";
   $("#statusIndicator").classList.toggle("off", !state.isOn);
-  $("#acDisplayText").textContent = state.isOn ? `${state.temperature}°` : "OFF";
-  $("#roomStatus").textContent = state.isOn ? `AC is running · ${state.mode} mode · fan ${state.fanSpeed}/5` : "AC is turned off";
+  $("#acDisplayText").textContent = state.isOn ? state.temperature + "°" : "OFF";
+  $("#roomStatus").textContent = state.isOn
+    ? "AC is running · " + state.mode + " mode · fan " + fanDescription().toLowerCase()
+    : "AC is turned off";
 
   document.querySelectorAll(".mode-button").forEach((button) => {
     button.classList.toggle("selected", button.dataset.mode === state.mode);
@@ -104,7 +170,7 @@ function updateDisplay(command) {
   $("#autoComfortButton").classList.toggle("enabled", state.autoComfort);
   $("#autoComfortButton").setAttribute("aria-pressed", String(state.autoComfort));
   $("#comfortNote").textContent = state.autoComfort
-    ? `Demo rule: body reading ${state.bodyTemperature.toFixed(1)}°C suggests an AC target of ${state.temperature}°C.`
+    ? "Demo rule: body reading " + state.bodyTemperature.toFixed(1) + "°C suggests an AC target of " + state.temperature + "°C."
     : "Enable the demo rule to suggest an AC setting from this virtual reading.";
 
   $("#roomAutoBadge").textContent = state.autoRoomControl ? "AUTO ON" : "MANUAL";
@@ -113,12 +179,28 @@ function updateDisplay(command) {
   $("#roomAutoButton").classList.toggle("enabled", state.autoRoomControl);
   $("#roomAutoButton").setAttribute("aria-pressed", String(state.autoRoomControl));
   $("#roomAutoNote").textContent = state.autoRoomControl
-    ? `Auto rule is active · room ${state.roomTemperature.toFixed(1)}°C → AC target ${state.temperature}°C.`
+    ? "Auto rule active · room " + state.roomTemperature.toFixed(1) + "°C → AC target " + state.temperature + "°C."
     : "Demo rule: keep the AC target about 4°C below the room reading.";
+
+  const progressBar = $("#coolingProgressBar");
+  const progressLabel = $("#coolingProgressLabel");
+  let progress = 0;
+  if (!state.isOn) {
+    progressLabel.textContent = "AC is off";
+  } else if (state.mode === "Fan") {
+    progressLabel.textContent = "Fan mode · no cooling";
+  } else {
+    const span = Math.max(0.1, state.coolingStartTemp - state.temperature);
+    progress = state.roomTemperature <= state.temperature + 0.2
+      ? 100
+      : Math.max(0, Math.min(100, ((state.coolingStartTemp - state.roomTemperature) / span) * 100));
+    progressLabel.textContent = (state.mode === "Dry" ? "Drying · " : "Cooling · ") + Math.round(progress) + "%";
+  }
+  progressBar.style.width = Math.round(progress) + "%";
 
   const timerButton = $("#timerButton");
   if (state.timerEndsAt) {
-    $("#timerStatus").textContent = `Turns off in ${formatRemaining(state.timerEndsAt - Date.now())}`;
+    $("#timerStatus").textContent = "Turns off in " + formatRemaining(state.timerEndsAt - Date.now());
     timerButton.textContent = "Cancel timer";
     timerButton.classList.add("cancel");
   } else {
@@ -127,8 +209,11 @@ function updateDisplay(command) {
     timerButton.classList.remove("cancel");
   }
 
-  if (command) state.lastCommand = command;
+  $("#themeToggle").textContent = state.darkMode ? "☀ Light mode" : "🌙 Dark mode";
+  $("#themeToggle").setAttribute("aria-pressed", String(state.darkMode));
+  document.body.classList.toggle("dark-mode", state.darkMode);
   $("#lastCommand").textContent = state.lastCommand;
+  renderHistory();
   saveState();
 }
 
@@ -138,8 +223,9 @@ function moveOccupant(room) {
   state.occupantRoom = nextRoom;
   state.isOn = nextRoom === "ac";
   if (nextRoom === "drawing") state.timerEndsAt = null;
-  if (nextRoom === "ac" && state.autoRoomControl) {
-    state.temperature = recommendedRoomTemperature(state.roomTemperature);
+  if (nextRoom === "ac") {
+    state.coolingStartTemp = state.roomTemperature;
+    if (state.autoRoomControl) state.temperature = recommendedRoomTemperature(state.roomTemperature);
   }
   $("#acOccupant").classList.remove("teleporting");
   $("#drawingOccupant").classList.remove("teleporting");
@@ -154,16 +240,25 @@ document.querySelectorAll(".location-card").forEach((button) => {
   button.addEventListener("click", () => moveOccupant(button.dataset.occupantRoom));
 });
 
+$("#awayButton").addEventListener("click", () => {
+  if (state.occupantRoom === "drawing") {
+    updateDisplay("Quick Away · occupant already in Drawing Room");
+  } else {
+    moveOccupant("drawing");
+  }
+});
+
 function setTemperature(value, commandPrefix = "Temperature set to") {
   state.autoComfort = false;
   state.autoRoomControl = false;
   state.temperature = Math.min(30, Math.max(16, Number(value)));
-  updateDisplay(`${commandPrefix} ${state.temperature}°C`);
+  updateDisplay(commandPrefix + " " + state.temperature + "°C");
 }
 
 powerButton.addEventListener("click", () => {
   state.isOn = !state.isOn;
-  updateDisplay(state.isOn ? `Power on · ${state.mode} · ${state.temperature}°C` : "Power off");
+  if (state.isOn) state.coolingStartTemp = state.roomTemperature;
+  updateDisplay(state.isOn ? "Power on · " + state.mode + " · " + state.temperature + "°C" : "Power off");
 });
 $("#tempDown").addEventListener("click", () => setTemperature(state.temperature - 1));
 $("#tempUp").addEventListener("click", () => setTemperature(state.temperature + 1));
@@ -175,7 +270,7 @@ document.querySelectorAll(".preset-button").forEach((button) => {
 document.querySelectorAll(".mode-button").forEach((button) => {
   button.addEventListener("click", () => {
     state.mode = button.dataset.mode;
-    updateDisplay(`${state.mode} mode selected`);
+    updateDisplay(state.mode + " mode selected");
   });
 });
 
@@ -183,7 +278,7 @@ $("#bodyTempSlider").addEventListener("input", (event) => {
   state.bodyTemperature = Number(event.target.value);
   if (state.autoComfort) state.temperature = recommendedBodyTemperature(state.bodyTemperature);
   if (state.autoRoomControl) state.autoRoomControl = false;
-  updateDisplay(state.autoComfort ? `Body comfort set AC to ${state.temperature}°C` : undefined);
+  updateDisplay(state.autoComfort ? "Body comfort set AC to " + state.temperature + "°C" : undefined);
 });
 
 $("#autoComfortButton").addEventListener("click", () => {
@@ -192,7 +287,7 @@ $("#autoComfortButton").addEventListener("click", () => {
     state.autoRoomControl = false;
     state.temperature = recommendedBodyTemperature(state.bodyTemperature);
   }
-  updateDisplay(state.autoComfort ? `Body comfort set AC to ${state.temperature}°C` : "Body comfort disabled");
+  updateDisplay(state.autoComfort ? "Body comfort set AC to " + state.temperature + "°C" : "Body comfort disabled");
 });
 
 $("#roomAutoButton").addEventListener("click", () => {
@@ -201,17 +296,29 @@ $("#roomAutoButton").addEventListener("click", () => {
     state.autoComfort = false;
     state.temperature = recommendedRoomTemperature(state.roomTemperature);
   }
-  updateDisplay(state.autoRoomControl ? `Room auto set AC to ${state.temperature}°C` : "Room auto temperature disabled");
+  updateDisplay(state.autoRoomControl ? "Room auto set AC to " + state.temperature + "°C" : "Room auto temperature disabled");
+});
+
+$("#roomTempSlider").addEventListener("input", (event) => {
+  state.roomTemperature = Number(event.target.value);
+  if (state.isOn) state.coolingStartTemp = state.roomTemperature;
+  if (state.autoRoomControl) state.temperature = recommendedRoomTemperature(state.roomTemperature);
+  updateDisplay();
+});
+
+$("#electricityRate").addEventListener("input", (event) => {
+  state.electricityRate = Math.max(0, Number(event.target.value) || 0);
+  updateDisplay();
 });
 
 $("#fanSpeed").addEventListener("input", (event) => {
   state.fanSpeed = Number(event.target.value);
-  updateDisplay(`Fan speed set to ${state.fanSpeed} of 5`);
+  updateDisplay("Fan speed set to " + fanDescription());
 });
 
 $("#swingButton").addEventListener("click", () => {
   state.swing = !state.swing;
-  updateDisplay(`Air swing ${state.swing ? "on" : "off"}`);
+  updateDisplay("Air swing " + (state.swing ? "on" : "off"));
 });
 
 $("#timerButton").addEventListener("click", () => {
@@ -222,7 +329,24 @@ $("#timerButton").addEventListener("click", () => {
   }
   const minutes = Number($("#timerSelect").value);
   state.timerEndsAt = Date.now() + minutes * 60 * 1000;
-  updateDisplay(`Auto-off timer set for ${minutes} minute(s)`);
+  updateDisplay("Auto-off timer set for " + minutes + " minute(s)");
+});
+
+$("#themeToggle").addEventListener("click", () => {
+  state.darkMode = !state.darkMode;
+  updateDisplay(state.darkMode ? "Dark theme enabled" : "Light theme enabled");
+});
+
+$("#clearHistory").addEventListener("click", () => {
+  state.events = [];
+  renderHistory();
+  saveState();
+});
+
+$("#resetDemo").addEventListener("click", () => {
+  Object.keys(state).forEach((key) => delete state[key]);
+  Object.assign(state, { ...defaults, events: [] });
+  updateDisplay("Demo reset");
 });
 
 function runVoiceCommand(transcript) {
@@ -231,41 +355,31 @@ function runVoiceCommand(transcript) {
 
   if (/\b(turn|switch|power) on\b/.test(text) || /\bstart (the )?ac\b/.test(text)) {
     state.isOn = true;
+    state.coolingStartTemp = state.roomTemperature;
     updateDisplay("Voice command · AC turned on");
   } else if (/\b(turn|switch|power) off\b/.test(text) || /\bstop (the )?ac\b/.test(text)) {
     state.isOn = false;
     updateDisplay("Voice command · AC turned off");
   } else if ((match = text.match(/\b(?:set|change) (?:the )?(?:ac )?(?:temperature|temp)(?: to)? (\d{2})\b/)) || (match = text.match(/\b(\d{2}) degrees\b/))) {
     const value = Number(match[1]);
-    if (value >= 16 && value <= 30) {
-      setTemperature(value, "Voice command · temperature set to");
-    } else {
-      updateDisplay("Voice command · choose 16 to 30 degrees");
-    }
+    if (value >= 16 && value <= 30) setTemperature(value, "Voice command · temperature set to");
+    else updateDisplay("Voice command · choose 16 to 30 degrees");
   } else if (/\bcool mode\b|\bset cool\b/.test(text)) {
-    state.mode = "Cool";
-    updateDisplay("Voice command · Cool mode selected");
+    state.mode = "Cool"; updateDisplay("Voice command · Cool mode selected");
   } else if (/\bfan mode\b|\bset fan\b/.test(text)) {
-    state.mode = "Fan";
-    updateDisplay("Voice command · Fan mode selected");
+    state.mode = "Fan"; updateDisplay("Voice command · Fan mode selected");
   } else if (/\bdry mode\b|\bset dry\b/.test(text)) {
-    state.mode = "Dry";
-    updateDisplay("Voice command · Dry mode selected");
+    state.mode = "Dry"; updateDisplay("Voice command · Dry mode selected");
   } else if (/\b(high|maximum) fan\b/.test(text)) {
-    state.fanSpeed = 5;
-    updateDisplay("Voice command · fan speed high");
+    state.fanSpeed = 5; updateDisplay("Voice command · fan speed high");
   } else if (/\b(low|minimum) fan\b/.test(text)) {
-    state.fanSpeed = 1;
-    updateDisplay("Voice command · fan speed low");
+    state.fanSpeed = 1; updateDisplay("Voice command · fan speed low");
   } else if (/\bswing on\b/.test(text)) {
-    state.swing = true;
-    updateDisplay("Voice command · air swing on");
+    state.swing = true; updateDisplay("Voice command · air swing on");
   } else if (/\bswing off\b/.test(text)) {
-    state.swing = false;
-    updateDisplay("Voice command · air swing off");
+    state.swing = false; updateDisplay("Voice command · air swing off");
   } else if (/\b(auto|automatic) temperature\b/.test(text)) {
-    state.autoRoomControl = true;
-    state.autoComfort = false;
+    state.autoRoomControl = true; state.autoComfort = false;
     state.temperature = recommendedRoomTemperature(state.roomTemperature);
     updateDisplay("Voice command · room auto temperature on");
   } else if (/\b(?:occupant|person).*(?:ac room|living room)\b|\b(?:enter|move to|go to).*(?:ac room|living room)\b/.test(text)) {
@@ -273,7 +387,7 @@ function runVoiceCommand(transcript) {
   } else if (/\b(?:occupant|person).*(?:drawing room)\b|\b(?:enter|move to|go to).*(?:drawing room)\b/.test(text)) {
     moveOccupant("drawing");
   } else {
-    updateDisplay(`Voice heard: “${transcript}” · command not recognized`);
+    updateDisplay("Voice heard: “" + transcript + "” · command not recognized");
   }
 }
 
@@ -287,7 +401,6 @@ if (SpeechRecognition) {
   recognition.lang = "en-US";
   recognition.continuous = false;
   recognition.interimResults = false;
-
   recognition.onstart = () => {
     voiceButton.classList.add("listening");
     voiceButton.textContent = "Listening…";
@@ -295,13 +408,13 @@ if (SpeechRecognition) {
   };
   recognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript;
-    voiceStatus.textContent = `Heard: “${transcript}”`;
+    voiceStatus.textContent = "Heard: “" + transcript + "”";
     runVoiceCommand(transcript);
   };
   recognition.onerror = (event) => {
     voiceStatus.textContent = event.error === "not-allowed"
       ? "Microphone permission was blocked. Allow it in browser settings."
-      : `Voice recognition error: ${event.error}`;
+      : "Voice recognition error: " + event.error;
   };
   recognition.onend = () => {
     voiceButton.classList.remove("listening");
@@ -325,31 +438,33 @@ function simulateRoomAndEnergy() {
     const nextTarget = recommendedRoomTemperature(state.roomTemperature);
     if (nextTarget !== state.temperature) {
       state.temperature = nextTarget;
-      state.lastCommand = `Room auto adjusted target to ${nextTarget}°C`;
+      state.lastCommand = "Room auto adjusted target to " + nextTarget + "°C";
+      addHistoryEvent(state.lastCommand);
     }
   }
 
   if (state.isOn) {
-    const powerKw = state.mode === "Cool" ? 0.8 + state.fanSpeed * 0.1
-      : state.mode === "Dry" ? 0.6 + state.fanSpeed * 0.06
-      : 0.02 + state.fanSpeed * 0.03;
+    const powerKw = estimatedPowerKw();
     state.energyKwh += powerKw * elapsedSeconds / 3600;
-
     if (state.mode === "Cool" && state.roomTemperature > state.temperature + 0.2) {
       state.roomTemperature = Math.max(state.temperature + 0.2, state.roomTemperature - 0.08 * elapsedSeconds);
-    } else if (state.mode === "Dry" && state.roomTemperature > state.temperature + 0.5) {
-      state.roomTemperature = Math.max(state.temperature + 0.5, state.roomTemperature - 0.035 * elapsedSeconds);
+    } else if (state.mode === "Dry") {
+      if (state.roomTemperature > state.temperature + 0.5) {
+        state.roomTemperature = Math.max(state.temperature + 0.5, state.roomTemperature - 0.035 * elapsedSeconds);
+      }
+      state.humidity = Math.max(35, state.humidity - 0.12 * elapsedSeconds);
     }
-  } else if (state.roomTemperature < 29) {
-    state.roomTemperature = Math.min(29, state.roomTemperature + 0.012 * elapsedSeconds);
+  } else {
+    if (state.roomTemperature < 29) state.roomTemperature = Math.min(29, state.roomTemperature + 0.012 * elapsedSeconds);
+    if (state.humidity < 55) state.humidity = Math.min(55, state.humidity + 0.02 * elapsedSeconds);
   }
 
   if (state.timerEndsAt && now >= state.timerEndsAt) {
     state.isOn = false;
     state.timerEndsAt = null;
     state.lastCommand = "Timer ended · AC turned off";
+    addHistoryEvent(state.lastCommand);
   }
-
   updateDisplay();
 }
 
