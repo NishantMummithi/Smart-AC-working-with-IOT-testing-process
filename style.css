@@ -923,3 +923,12 @@ footer {
   .plant { transform: scale(.8); transform-origin: bottom right; }
   .room .room-temp-badge { top: 27px; right: 5px; padding: 5px; }
 }
+
+.room > .window { top: 38px; left: 14px; width: 82px; height: 48px; border-width: 5px; }
+.room .ac-unit { top: 99px; }
+.room .airflow { top: 207px; }
+@media (max-width: 760px) {
+  .room > .window { top: 38px; left: 10px; width: 70px; height: 44px; }
+  .room .ac-unit { top: 92px; }
+  .room .airflow { top: 195px; }
+}
