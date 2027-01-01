@@ -7,7 +7,7 @@
 </head>
 <body>
 <main class="app">
-<header class="topbar"><div class="brand"><img class="brand-logo" src="assets/smart-ac-logo.svg" alt="Smart AC logo"><div><p class="eyebrow">IOT PROJECT DEMO</p><h1>Smart AC</h1></div></div><div class="connection"><span class="connection-dot"></span> Simulated device online</div></header>
+<header class="topbar"><div class="brand"><img class="brand-logo" src="assets/smart-ac-logo.svg" alt="Smart AC logo"><div><p class="eyebrow">IOT PROJECT DEMO</p><h1>Smart AC</h1></div></div><div class="header-actions"><div class="connection"><span class="connection-dot"></span> Simulated device online</div><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Dark mode</button></div></header>
 <section class="dashboard">
 <section class="room-panel" aria-label="Virtual room">
 <div class="room-heading"><div><p class="eyebrow">VIRTUAL ROOM</p><h2>Virtual home</h2></div><span class="room-tag">DEMO MODE</span></div>
@@ -37,12 +37,17 @@
 <button class="location-card" data-occupant-room="ac" type="button" aria-pressed="false"><span class="location-symbol">❄</span><span><strong>AC Room</strong><small id="acRoomOccupancy">Empty</small></span></button>
 <button class="location-card selected" data-occupant-room="drawing" type="button" aria-pressed="true"><span class="location-symbol">🖼</span><span><strong>Drawing Room</strong><small id="drawingRoomOccupancy">Person is here</small></span></button>
 </div>
-<p class="occupancy-status" id="occupancyStatus" aria-live="polite">Occupant is in the Drawing Room · AC is off</p>
+<div class="presence-actions"><div><p class="occupancy-status" id="occupancyStatus" aria-live="polite">Occupant is in the Drawing Room · AC is off</p><span class="motion-status" id="motionStatus">Motion sensor: occupant away</span></div><button class="away-button" id="awayButton" type="button">Quick Away</button></div>
 </div>
+<div class="room-sensor-control"><label for="roomTempSlider"><span class="control-label">Virtual room temperature</span><strong id="roomTempSliderValue">29.0°C</strong></label><input id="roomTempSlider" type="range" min="18" max="35" step="0.5" value="29"></div>
 <div class="metrics">
 <div class="metric-card"><span class="metric-icon">🌡</span><div><span class="metric-label">Room temperature</span><strong id="roomMetric">29.0°C</strong></div></div>
-<div class="metric-card"><span class="metric-icon">⚡</span><div><span class="metric-label">Estimated energy</span><strong id="energyValue">0.000 kWh</strong></div></div>
+<div class="metric-card"><span class="metric-icon">💧</span><div><span class="metric-label">Humidity</span><strong id="humidityValue">55%</strong></div></div>
+<div class="metric-card"><span class="metric-icon">⚡</span><div><span class="metric-label">Energy used</span><strong id="energyValue">0.000 kWh</strong></div></div>
+<div class="metric-card cost-metric"><span class="metric-icon">₹</span><div><span class="metric-label">Estimated electricity cost</span><strong id="costValue">₹0.00</strong><small id="costHourly">AC is off</small></div></div>
 </div>
+<label class="rate-control" for="electricityRate">Electricity rate <span>₹ per kWh</span><input id="electricityRate" type="number" min="0" max="1000" step="0.5" value="8"></label>
+<div class="cooling-progress"><div><span class="control-label">Cooling progress</span><strong id="coolingProgressLabel">AC is off</strong></div><div class="progress-track"><span id="coolingProgressBar"></span></div></div>
 </section>
 <section class="controls-panel" aria-label="Phone AC controls">
 <div class="panel-heading"><div><p class="eyebrow">PHONE CONTROL</p><h2>My air conditioner</h2></div><span class="device-icon">❄</span></div>
@@ -69,6 +74,8 @@
 </section>
 <div class="timer-section"><div class="timer-copy"><span class="control-label">Auto-off timer</span><span class="control-help" id="timerStatus">No timer set</span></div><div class="timer-controls"><select id="timerSelect" aria-label="Choose timer duration"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select><button class="timer-button" id="timerButton" type="button">Set timer</button></div></div>
 <div class="device-info"><div><span class="info-label">Device</span><strong>Smart AC · AC-001</strong></div><div><span class="info-label">Connection</span><strong><span class="tiny-dot"></span> Connected (simulated)</strong></div><div><span class="info-label">Last command</span><strong id="lastCommand">Waiting for input</strong></div></div>
+<section class="event-section"><div class="event-heading"><span class="control-label">Recent activity</span><button id="clearHistory" type="button">Clear</button></div><ul id="eventList" aria-live="polite"><li>No activity yet</li></ul></section>
+<button class="reset-button" id="resetDemo" type="button">↺ Reset demo</button>
 </section>
 </section>
 <footer>Software-only simulation · Voice and room temperature controls operate the virtual AC only · No real AC or IoT device is connected</footer>
