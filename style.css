@@ -651,3 +651,63 @@ footer {
 @media (max-width: 420px) {
   .brand-logo { width: 42px; height: 42px; border-radius: 11px; }
 }
+
+/* Voice and expanded remote controls */
+.voice-control {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.voice-button {
+  padding: 9px 11px;
+  border: 1px solid #dbe6fb;
+  border-radius: 8px;
+  background: #f1f6ff;
+  color: #326ce5;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.voice-button:hover, .voice-button.listening {
+  background: #e1ebff;
+  border-color: #a9c3ff;
+}
+.voice-button.listening { color: #b74757; }
+.voice-button:disabled { cursor: not-allowed; opacity: .55; }
+.voice-status { color: #7c899c; font-size: 9px; line-height: 1.4; }
+.extra-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fan-control { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.fan-control input { grid-column: 1 / -1; width: 100%; margin: 3px 0 0; accent-color: var(--blue); }
+.fan-value { color: #718098; font-size: 9px; }
+.swing-control { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.swing-button {
+  padding: 7px 10px;
+  border: 1px solid #e5eaf1;
+  border-radius: 7px;
+  background: #fff;
+  color: #77859a;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+.swing-button.enabled { border-color: #c9d9ff; background: #eff5ff; color: var(--blue); }
+.room-auto-section { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.room-auto-section .auto-button { margin-top: 12px; }
+.airflow.swinging span:nth-child(1) { transform: translateX(-8px); }
+.airflow.swinging span:nth-child(2) { transform: translateX(0); }
+.airflow.swinging span:nth-child(3) { transform: translateX(8px); }
+@media (max-width: 420px) {
+  .voice-control { grid-template-columns: 1fr; gap: 6px; }
+  .voice-button { width: 100%; }
+  .extra-controls { gap: 10px; }
+}
