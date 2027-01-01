@@ -11,6 +11,12 @@ A responsive, software-only IoT demo for controlling a virtual air conditioner f
 
 This is a browser-only demonstration. Demo account details are stored in that browser and are not sent to a server. Do not use a real password. This is not secure production authentication.
 
+## Scan an AC QR code
+
+After logging in, tap **Scan AC QR** and allow camera access, or choose a photo of the QR code. The decoded contents are displayed in the browser and are not sent to this project’s server. QR contents may include setup credentials, so do not share the result.
+
+Scanning only reads the code. AC manufacturers can use different setup and control systems, so a QR code does not provide a universal way for this page to pair with or control every AC. Real control would require a compatible manufacturer integration.
+
 ## Room movement and notifications
 
 The page cannot determine a person’s physical room from a phone by itself. For this software demo, selecting **AC Room** or **Drawing Room** simulates the phone’s room-location signal. The occupant moves between the two virtual scenes and the AC turns on or off. A visible in-page notification appears on each room change.
